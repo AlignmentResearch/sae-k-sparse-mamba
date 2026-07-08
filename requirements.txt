@@ -8,7 +8,7 @@ accelerate==0.31.0
     # via
     #   sae (pyproject.toml)
     #   transformer-lens
-aiohttp==3.9.5
+aiohttp==3.14.1
     # via
     #   datasets
     #   fsspec
