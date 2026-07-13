@@ -245,7 +245,7 @@ transformer-lens==2.1.0
     # via
     #   mamba-lens
     #   sae (pyproject.toml)
-transformers==4.41.2
+transformers==5.5.0
     # via
     #   sae (pyproject.toml)
     #   transformer-lens
