@@ -106,7 +106,8 @@ class Sae(nn.Module):
 
         # Decode and compute residual
         sae_out = self.decode(top_acts, top_indices)
-        e = sae_out - x
+        # Residual the dead latents should learn to predict in the AuxK loss
+        e = x - sae_out
 
         # Used as a denominator for putting everything on a reasonable scale
         total_variance = (x - x.mean(0)).pow(2).sum(0)
@@ -128,8 +129,10 @@ class Sae(nn.Module):
 
             # Encourage the top ~50% of dead latents to predict the residual of the
             # top k living latents
-            e_hat = self.decode(auxk_acts, auxk_indices)
-            auxk_loss = (e_hat - e).pow(2).sum(0)
+            # e already accounts for b_dec (sae_out includes it), so leave it out of
+            # e_hat; detach e so this loss only trains the dead latents
+            e_hat = self.decode(auxk_acts, auxk_indices) - self.b_dec
+            auxk_loss = (e_hat - e.detach()).pow(2).sum(0)
             auxk_loss = scale * torch.mean(auxk_loss / total_variance)
         else:
             auxk_loss = sae_out.new_tensor(0.0)
